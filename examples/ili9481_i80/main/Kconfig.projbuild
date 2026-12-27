@@ -1,0 +1,130 @@
+menu "ILI9481 8-bit I80 example configuration"
+
+    choice EXAMPLE_LCD_FIRMWARE
+        prompt "Firmware to build"
+        default EXAMPLE_LCD_FIRMWARE_TEST
+        help
+            The GPIO / bus wiring test drives only the LCD bus pins (WR, CS, DC, D0..D7 and RST
+            if configured) and does not touch the controller. It is useful to verify the wiring
+            with an oscilloscope or a multimeter before looking for software problems.
+
+        config EXAMPLE_LCD_FIRMWARE_TEST
+            bool "Test application"
+
+        config EXAMPLE_LCD_FIRMWARE_GPIO_TEST
+            bool "GPIO / bus wiring test (for an oscilloscope)"
+    endchoice
+
+    config EXAMPLE_LCD_H_RES
+        int "LCD horizontal resolution"
+        default 320
+
+    config EXAMPLE_LCD_V_RES
+        int "LCD vertical resolution"
+        default 480
+
+    config EXAMPLE_LCD_PIXEL_CLOCK_HZ
+        int "WR (pixel clock) frequency, in Hz"
+        default 10000000
+        help
+            The ILI9481 80-series bus requires a write cycle (twc) of at least 100 ns, which
+            corresponds to 10 MHz. The ESP32 reaches about 6.4 MB/s of color data at this
+            frequency. Higher values are out of the datasheet specification and gave no real
+            gain on the tested hardware.
+
+    config EXAMPLE_LCD_DRAW_STRIPE_LINES
+        int "Number of scan lines drawn per transaction"
+        default 16
+        help
+            The DMA of the ESP32 can not access PSRAM, so the picture is drawn in stripes that
+            fit into internal DMA capable memory. 16 lines need about 15 kB for the draw buffer
+            plus about 30 kB for the internal format buffer of the I80 driver.
+
+    config EXAMPLE_PIN_NUM_WR
+        int "WR (write strobe) GPIO"
+        default 18
+
+    config EXAMPLE_PIN_NUM_CS
+        int "CS (chip select) GPIO"
+        default 4
+
+    config EXAMPLE_PIN_NUM_DC
+        int "DC (data/command) GPIO"
+        default 5
+
+    config EXAMPLE_PIN_NUM_RST
+        int "RST (reset) GPIO, set to -1 if the panel has no dedicated reset line"
+        default -1
+
+    config EXAMPLE_PIN_NUM_BK_LIGHT
+        int "Back light GPIO, set to -1 if the back light is not controlled by a GPIO"
+        default -1
+
+    config EXAMPLE_LCD_BK_LIGHT_ON_LEVEL
+        int "Back light on level (0 or 1)"
+        default 1
+        depends on EXAMPLE_PIN_NUM_BK_LIGHT >= 0
+
+    config EXAMPLE_PIN_NUM_DATA0
+        int "Data line D0 GPIO"
+        default 19
+
+    config EXAMPLE_PIN_NUM_DATA1
+        int "Data line D1 GPIO"
+        default 21
+
+    config EXAMPLE_PIN_NUM_DATA2
+        int "Data line D2 GPIO"
+        default 25
+        help
+            Do not use GPIO0 (the boot strap pin) here: on the tested module it was not able to
+            drive valid levels and the panel showed no picture at all.
+
+    config EXAMPLE_PIN_NUM_DATA3
+        int "Data line D3 GPIO"
+        default 22
+
+    config EXAMPLE_PIN_NUM_DATA4
+        int "Data line D4 GPIO"
+        default 23
+
+    config EXAMPLE_PIN_NUM_DATA5
+        int "Data line D5 GPIO"
+        default 33
+
+    config EXAMPLE_PIN_NUM_DATA6
+        int "Data line D6 GPIO"
+        default 32
+
+    config EXAMPLE_PIN_NUM_DATA7
+        int "Data line D7 GPIO"
+        default 27
+
+    config EXAMPLE_LCD_USE_BGR
+        bool "Use BGR element order (MADCTL BGR bit)"
+        default y
+        help
+            The reference driver of this panel uses MADCTL = 0x0A, which is HF | BGR.
+            Disable this if red and blue appear swapped.
+
+    config EXAMPLE_LCD_INVERT_COLOR
+        bool "Invert the color (send INVON after the initialization)"
+        default y
+        help
+            The reference driver of this panel enables display inversion (21h INVON).
+            If the picture looks like a color negative, toggle this option.
+
+    config EXAMPLE_LCD_SWAP_COLOR_BYTES
+        bool "Swap the two bytes of every RGB565 pixel"
+        default y
+        help
+            The ILI9481 expects the high byte of a pixel first, while the ESP32 stores RGB565 in
+            little endian order, so the bytes are swapped on the fly. With the wrong setting the
+            shapes are correct but the colors are wrong (red, green, blue turn into blue,
+            red/magenta, green).
+
+    config EXAMPLE_LCD_RUN_ORIENTATION_TEST
+        bool "Run the four orientations test before the animation"
+        default y
+
+endmenu

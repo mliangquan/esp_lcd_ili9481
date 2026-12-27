@@ -1,0 +1,17 @@
+# ESP32-WROVER-IB: 16 MB flash, 8 MB PSRAM
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# A higher CPU frequency also raises the frame rate, the color data is rendered by the CPU
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# Optimize for speed instead of for debugging
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# Important for a SPI LCD: every finished transfer wakes the drawing task, and the default 100 Hz
+# tick quantizes that wakeup to 10 ms. 1000 Hz raised the frame rate from 1.7 to 5.6 fps with 8
+# line stripes and makes the SPI path reach about 97% of the theoretical bandwidth.
+CONFIG_FREERTOS_HZ=1000
+
+# The SPI DMA of the ESP32 can not access PSRAM, so the LCD draw buffer lives in internal memory.
+# Enable PSRAM here only if other parts of the application need it.
+# CONFIG_SPIRAM=y

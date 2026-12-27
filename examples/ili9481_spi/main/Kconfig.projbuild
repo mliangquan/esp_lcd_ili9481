@@ -1,0 +1,83 @@
+menu "ILI9481 SPI example configuration"
+
+    config EXAMPLE_LCD_H_RES
+        int "LCD horizontal resolution"
+        default 320
+
+    config EXAMPLE_LCD_V_RES
+        int "LCD vertical resolution"
+        default 480
+
+    config EXAMPLE_LCD_PIXEL_CLOCK_HZ
+        int "SPI clock frequency, in Hz"
+        default 20000000
+        help
+            20 MHz works with the tested module. The ILI9481 datasheet limits the serial
+            interface to a 100 ns write cycle (10 MHz), but the panels usually accept more.
+            Lower the value to 10000000 if the picture is unstable, 40000000 was measured to
+            give no further gain on the tested hardware.
+
+    config EXAMPLE_LCD_DRAW_STRIPE_LINES
+        int "Number of scan lines drawn per transaction"
+        default 32
+        help
+            Larger stripes mean fewer SPI transactions. 32 lines are a good tradeoff between
+            the frame rate and the amount of internal DMA memory (32 x 480 x 2 = 30 kB).
+
+    config EXAMPLE_PIN_NUM_SCLK
+        int "SCLK (SPI clock) GPIO"
+        default 14
+
+    config EXAMPLE_PIN_NUM_MOSI
+        int "MOSI (SPI data) GPIO"
+        default 13
+
+    config EXAMPLE_PIN_NUM_CS
+        int "CS (chip select) GPIO"
+        default 15
+
+    config EXAMPLE_PIN_NUM_DC
+        int "DC (data/command) GPIO"
+        default 4
+
+    config EXAMPLE_PIN_NUM_RST
+        int "RST (reset) GPIO, set to -1 if the panel has no reset line"
+        default -1
+
+    config EXAMPLE_PIN_NUM_BK_LIGHT
+        int "Back light GPIO, set to -1 if the back light is not controlled by a GPIO"
+        default -1
+
+    config EXAMPLE_LCD_BK_LIGHT_ON_LEVEL
+        int "Back light on level (0 or 1)"
+        default 1
+        depends on EXAMPLE_PIN_NUM_BK_LIGHT >= 0
+
+    config EXAMPLE_LCD_USE_BGR
+        bool "Use BGR element order (MADCTL BGR bit)"
+        default y
+        help
+            The reference driver of this panel uses MADCTL = 0x0A, which is HF | BGR.
+            Disable this if red and blue appear swapped.
+
+    config EXAMPLE_LCD_INVERT_COLOR
+        bool "Invert the color (send INVON after the initialization)"
+        default y
+        help
+            The reference driver of this panel enables display inversion (21h INVON).
+            If the picture looks like a color negative, toggle this option.
+
+    config EXAMPLE_LCD_SWAP_COLOR_BYTES
+        bool "Swap the two bytes of every RGB565 pixel"
+        default y
+        help
+            The ILI9481 expects the high byte of a pixel first, while the ESP32 stores RGB565 in
+            little endian order, so the bytes are swapped on the fly. With the wrong setting the
+            shapes are correct but the colors are wrong (red, green, blue turn into blue,
+            red/magenta, green).
+
+    config EXAMPLE_LCD_RUN_ORIENTATION_TEST
+        bool "Run the four orientations test before the animation"
+        default y
+
+endmenu
